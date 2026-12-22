@@ -4,7 +4,7 @@ import pytest
 
 from src import train as train_module
 from src.features import get_title, make_features
-from src.models import get_models
+from src.models import FamilyRule, get_models
 from tests.make_fake_passengers import make_fake_passengers
 
 
@@ -24,6 +24,16 @@ def test_family_ticket_and_cabin_features():
     assert out["TicketGroupSize"].tolist() == [2, 1]
     assert out["HasCabin"].tolist() == [1, 0]
     assert "Survived" not in out
+
+
+def test_family_rule():
+    family = ["Lost", "Lost", "Saved", "Saved", "New", "Lost"]
+    X = pd.DataFrame({"Sex": ["female", "female", "female", "male", "female", "male"],
+                      "Title": ["Mrs", "Miss", "Mrs", "Master", "Miss", "Mr"],
+                      "FamilyGroup": family})
+    model = FamilyRule().fit(X.iloc[[0, 2]], [0, 1])
+    # daughter follows her mother, boy follows his mother, a new woman survives, a man does not
+    assert model.predict(X.iloc[[1, 3, 4, 5]]).tolist() == [0, 1, 1, 0]
 
 
 @pytest.mark.parametrize("model", [None, *get_models()])

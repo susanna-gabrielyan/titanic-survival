@@ -3,6 +3,7 @@ import pandas as pd
 
 NUMERIC = ["Age", "Fare", "FamilySize", "TicketGroupSize"]
 CATEGORICAL = ["Pclass", "Sex", "Embarked", "Title", "HasCabin"]
+FAMILY = "FamilyGroup"      # only used by the family rule, not by the other models
 
 # Spellings that mean the same thing; any other unusual title becomes "Rare"
 SAME_TITLE = {"Mlle": "Miss", "Ms": "Miss", "Mme": "Mrs"}
@@ -28,4 +29,7 @@ def make_features(df: pd.DataFrame, all_tickets: pd.Series) -> pd.DataFrame:
     out["FamilySize"] = df["SibSp"] + df["Parch"] + 1      # +1 = the passenger
     out["TicketGroupSize"] = df["Ticket"].map(all_tickets.value_counts())
     out["HasCabin"] = df["Cabin"].notna().astype(int)
-    return out[NUMERIC + CATEGORICAL]
+    # Same surname and nearly the same ticket number. The last digit is dropped
+    # because families often held tickets with consecutive numbers.
+    out[FAMILY] = df["Name"].str.split(",").str[0] + " | " + df["Ticket"].str[:-1]
+    return out[NUMERIC + CATEGORICAL + [FAMILY]]

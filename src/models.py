@@ -1,5 +1,6 @@
-"""The baseline and the three models we compare."""
+"""The baseline, the family rule and the three models we compare."""
 import numpy as np
+import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
@@ -8,7 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.features import CATEGORICAL, NUMERIC
+from src.features import CATEGORICAL, FAMILY, NUMERIC
 
 RANDOM_SEED = 42
 
@@ -22,6 +23,35 @@ class WomenSurvive(ClassifierMixin, BaseEstimator):
 
     def predict(self, X):
         return (X["Sex"] == "female").astype(int).to_numpy()
+
+
+class FamilyRule(WomenSurvive):
+    """The baseline, corrected by what happened to the rest of the family.
+
+    Women and boys who travelled together mostly lived or died together. If all
+    of a passenger's known women and boys died, predict death; if all of them
+    survived, predict survival. Everyone else gets the baseline answer.
+    "Known" means in the data passed to fit, so validation answers are never used.
+    """
+
+    @staticmethod
+    def _women_and_boys(X):
+        return (X["Sex"] == "female") | (X["Title"] == "Master")
+
+    def fit(self, X, y):
+        super().fit(X, y)
+        known = self._women_and_boys(X)
+        survived = pd.Series(np.asarray(y), index=X.index)
+        self.family_survival_ = survived[known].groupby(X.loc[known, FAMILY]).mean()
+        return self
+
+    def predict(self, X):
+        prediction = super().predict(X).copy()
+        applies = self._women_and_boys(X).to_numpy()
+        survival = X[FAMILY].map(self.family_survival_).to_numpy()
+        prediction[applies & (survival == 0)] = 0
+        prediction[applies & (survival == 1)] = 1
+        return prediction
 
 
 def with_preprocessing(model):
@@ -40,6 +70,7 @@ def with_preprocessing(model):
 def get_models() -> dict:
     return {
         "baseline": WomenSurvive(),
+        "family_rule": FamilyRule(),
         "logistic_regression": with_preprocessing(LogisticRegression(max_iter=1000)),
         "random_forest": with_preprocessing(RandomForestClassifier(
             n_estimators=300, min_samples_leaf=3, random_state=RANDOM_SEED)),
