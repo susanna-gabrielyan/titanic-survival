@@ -23,7 +23,7 @@ def compare_models(X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
     folds = RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=RANDOM_SEED)
     rows = []
     for name, model in get_models().items():
-        scores = cross_val_score(model, X, y, cv=folds, scoring="accuracy")
+        scores = cross_val_score(model, X, y, cv=folds, scoring="accuracy", n_jobs=-1)
         rows.append({"model": name, "accuracy": scores.mean(), "spread": scores.std()})
     return pd.DataFrame(rows).set_index("model").sort_values("accuracy", ascending=False)
 
