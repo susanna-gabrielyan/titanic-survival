@@ -1,0 +1,16 @@
+# Kaggle data and generated files (download the data from Kaggle instead)
+data/raw/*
+!data/raw/.gitkeep
+submission.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
