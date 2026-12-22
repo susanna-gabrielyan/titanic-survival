@@ -11,9 +11,10 @@ Predicts which Titanic passengers survived, for the Kaggle competition [Titanic 
 | Baseline (all women survive, all men do not) | 78.7% | 2.6 | – |
 | Logistic regression | 82.7% | 2.2 | – |
 | Random forest | 83.0% | 1.8 | – |
-| **Gradient boosting** (chosen) | **83.4%** | 2.2 | not submitted yet |
+| **Gradient boosting** (chosen) | **83.4%** | 2.2 | 0.76315 |
 
-- **All three models beat the baseline.** Gradient boosting is about 5 points better and never did worse in any of the 25 folds.
+- **All three models beat the baseline in cross-validation.** Gradient boosting is about 5 points better and never did worse in any of the 25 folds.
+- **The Kaggle score is about 7 points lower than cross-validation** (76.3% vs 83.4%, or about 319 of 418 test passengers correct). The cross-validation estimate was too optimistic for this test set, so the lead over the baseline should not be taken for granted.
 - **The three models are practically tied.** Gradient boosting leads random forest by only 0.3 points, which is within the noise.
 - **The hardest passengers to predict** are third-class women (68% correct) and first-class men (70% correct).
 
